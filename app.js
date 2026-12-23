@@ -17,8 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (recipient) {
     // textContent evita inyección de HTML si alguien edita la URL
-    greetingTitle.textContent = `Merry Christmas, ${recipient}`;
-    document.title = `Merry Christmas, ${recipient} 🎄`;
+    greetingTitle.textContent = `Feliz Navidad, ${recipient}`;
+    document.title = `Feliz Navidad, ${recipient} 🎄`;
 
     // En modo personalizado, ocultar "Make your own card" y dejar solo "Replay"
     btnMakeCard.hidden = true;
