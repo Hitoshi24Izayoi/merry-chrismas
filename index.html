@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <!-- El navegador siempre carga el .css compilado, no el .scss -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fondo: cielo, aurora, luna, estrellas, nieve y colinas -->
+  <div class="sky" aria-hidden="true">
+    <div class="aurora"></div>
+    <div class="moon"></div>
+    <div class="stars stars-sm"></div>
+    <div class="stars stars-md"></div>
+    <div class="stars stars-lg"></div>
+  </div>
+
+  <div class="snow" aria-hidden="true">
+    <div class="snow-layer layer-1"></div>
+    <div class="snow-layer layer-2"></div>
+  </div>
+
+  <div class="hills" aria-hidden="true">
+    <div class="hill hill-back"></div>
+    <div class="hill hill-front"></div>
+  </div>
+
+  <!-- Escena principal -->
+  <main class="scene" id="scene">
+    <button
+      class="gift-stage"
+      id="gift-trigger"
+      type="button"
+      aria-label="Pulse para abrir el regalo"
+    >
+      <div class="light-beam" aria-hidden="true"></div>
+
+      <!-- Árbol en SVG estilizado y animado desde SCSS -->
+      <div class="tree-clip" aria-hidden="true">
+        <svg class="tree-svg" viewBox="0 0 220 225" fill="none">
+          <defs>
+            <linearGradient id="pineDark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#35a858" />
+              <stop offset="100%" stop-color="#176d39" />
+            </linearGradient>
+            <linearGradient id="pineMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#40bb65" />
+              <stop offset="100%" stop-color="#1e8042" />
+            </linearGradient>
+            <linearGradient id="pineTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4ecb71" />
+              <stop offset="100%" stop-color="#228c49" />
+            </linearGradient>
+            <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff9c4" stop-opacity="1" />
+              <stop offset="55%" stop-color="#ffd54f" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#ffd54f" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- 3 capas del pino -->
+          <path
+            d="M110 110 C138 145 170 175 204 198 Q178 214 146 208 Q110 218 74 208 Q42 214 16 198 C50 175 82 145 110 110 Z"
+            fill="url(#pineDark)"
+          />
+          <path
+            d="M110 66 C132 95 156 125 184 148 Q160 162 136 156 Q110 165 84 156 Q60 162 36 148 C64 125 88 95 110 66 Z"
+            fill="url(#pineMid)"
+          />
+          <path
+            d="M110 26 C126 52 144 76 162 96 Q142 108 126 102 Q110 110 94 102 Q78 108 58 96 C76 76 94 52 110 26 Z"
+            fill="url(#pineTop)"
+          />
+
+          <!-- Guirnaldas -->
+          <path class="garland" d="M82 72 Q110 90 138 70" />
+          <path class="garland" d="M56 126 Q110 152 164 124" />
+          <path class="garland" d="M36 178 Q110 206 184 176" />
+
+          <!-- Esferas -->
+          <g class="ornaments">
+            <circle class="ornament" cx="95" cy="56" r="4" fill="#ff6b8b" style="--d: 0.9s" />
+            <circle class="ornament" cx="122" cy="58" r="3.5" fill="#ffd166" style="--d: 1s" />
+            <circle class="ornament" cx="72" cy="110" r="4.5" fill="#64dfdf" style="--d: 1.05s" />
+            <circle class="ornament" cx="114" cy="108" r="4" fill="#ff6b8b" style="--d: 1.1s" />
+            <circle class="ornament" cx="145" cy="112" r="4.5" fill="#ffd166" style="--d: 1.15s" />
+            <circle class="ornament" cx="58" cy="162" r="5" fill="#ffd166" style="--d: 1.2s" />
+            <circle class="ornament" cx="100" cy="164" r="4.5" fill="#ff6b8b" style="--d: 1.25s" />
+            <circle class="ornament" cx="142" cy="162" r="5" fill="#64dfdf" style="--d: 1.3s" />
+            <circle class="ornament" cx="168" cy="166" r="4" fill="#ff8fab" style="--d: 1.35s" />
+          </g>
+
+          <!-- Luces navideñas -->
+          <g class="bulbs">
+            <circle class="bulb" cx="87" cy="75" r="3.4" fill="#fff176" style="--d: 0.95s" />
+            <circle class="bulb" cx="102" cy="82" r="3.4" fill="#ff8a80" style="--d: 1.15s" />
+            <circle class="bulb" cx="118" cy="81" r="3.4" fill="#80d8ff" style="--d: 1.05s" />
+            <circle class="bulb" cx="132" cy="74" r="3.4" fill="#b9f6ca" style="--d: 1.25s" />
+
+            <circle class="bulb" cx="63" cy="130" r="3.8" fill="#ff80ab" style="--d: 1.1s" />
+            <circle class="bulb" cx="84" cy="139" r="3.8" fill="#fff176" style="--d: 1.3s" />
+            <circle class="bulb" cx="108" cy="143" r="3.8" fill="#80d8ff" style="--d: 1.0s" />
+            <circle class="bulb" cx="132" cy="139" r="3.8" fill="#ff8a80" style="--d: 1.2s" />
+            <circle class="bulb" cx="154" cy="130" r="3.8" fill="#b9f6ca" style="--d: 1.35s" />
+
+            <circle class="bulb" cx="44" cy="181" r="4" fill="#80d8ff" style="--d: 1.2s" />
+            <circle class="bulb" cx="68" cy="190" r="4" fill="#ff8a80" style="--d: 1.05s" />
+            <circle class="bulb" cx="92" cy="195" r="4" fill="#fff176" style="--d: 1.3s" />
+            <circle class="bulb" cx="116" cy="196" r="4" fill="#ff80ab" style="--d: 1.15s" />
+            <circle class="bulb" cx="140" cy="191" r="4" fill="#b9f6ca" style="--d: 1.4s" />
+            <circle class="bulb" cx="163" cy="185" r="4" fill="#fff176" style="--d: 1.25s" />
+            <circle class="bulb" cx="179" cy="179" r="3.8" fill="#80d8ff" style="--d: 1.35s" />
+          </g>
+
+          <!-- Estrella superior -->
+          <g class="tree-star">
+            <circle cx="110" cy="18" r="24" fill="url(#starGlow)" />
+            <polygon
+              points="110,2 114.1,12.3 125.2,13.1 116.7,20.2 119.4,30.9 110,25 100.6,30.9 103.3,20.2 94.8,13.1 105.9,12.3"
+              fill="#ffe066"
+            />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Caja de regalo -->
+      <div class="gift-box" aria-hidden="true">
+        <div class="gift-lid">
+          <div class="bow">
+            <span class="bow-loop left"></span>
+            <span class="bow-loop right"></span>
+            <span class="bow-knot"></span>
+          </div>
+          <span class="lid-ribbon"></span>
+        </div>
+        <div class="gift-body">
+          <span class="ribbon-v"></span>
+        </div>
+      </div>
+
+      <!-- Montículo de nieve -->
+      <div class="snow-mound" aria-hidden="true"></div>
+    </button>
+
+    <p class="hint" id="hint">Pulse para abrir ✨</p>
+
+    <!-- Mensajes navideños -->
+    <section class="message" aria-live="polite">
+      <div class="eyebrow">
+        <span>Season's greetings</span>
+      </div>
+      <h1 class="title" id="greeting-title">Merry Christmas</h1>
+      <p class="subtitle">
+        May your days be merry, bright, and full of love.
+      </p>
+    </section>
+
+    <!-- Botones de acción -->
+    <div class="actions" id="actions">
+      <button class="btn btn-primary" id="btn-make-card" type="button">
+        ✏️ Make your own card
+      </button>
+      <button class="btn btn-secondary" id="btn-replay" type="button">
+        ↻ Replay
+      </button>
+    </div>
+
+    <!-- Tarjeta generadora de enlaces personalizados -->
+    <div class="creator-card" id="creator-card" hidden>
+      <label class="creator-label" for="recipient-input">
+        Who is this card for?
+      </label>
+      <div class="creator-row">
+        <input
+          id="recipient-input"
+          type="text"
+          maxlength="40"
+          placeholder="Escribe el nombre..."
+          autocomplete="off"
+        />
+        <button class="btn btn-primary" id="btn-copy" type="button">
+          Copy link
+        </button>
+      </div>
+      <div class="generated-wrap" id="generated-wrap" hidden>
+        <input id="generated-link" type="text" readonly aria-label="Enlace generado" />
+        <p class="copy-feedback" id="copy-feedback"></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

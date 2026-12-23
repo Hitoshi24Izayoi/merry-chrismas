@@ -1,0 +1,798 @@
+@use 'sass:math';
+@use 'sass:list';
+
+// --- Variables ---
+$bg-top: #070d23;
+$bg-mid: #102052;
+$bg-bottom: #1d3c85;
+$gold: #ffd452;
+$gold-bright: #ffe680;
+$red-main: #d93848;
+$red-dark: #a62131;
+$text-light: #f4f7ff;
+$text-muted: rgba(235, 242, 255, 0.78);
+$glass-bg: rgba(255, 255, 255, 0.08);
+$glass-border: rgba(255, 255, 255, 0.18);
+
+// --- Funciones SCSS para generar estrellas y nieve ---
+@function generate-shadows($count, $max-h: 100, $color: #fff) {
+  $shadows: ();
+  @for $i from 1 through $count {
+    $x: math.random(100) * 1vw;
+    $y: math.random($max-h) * 1vh;
+    $shadows: list.append($shadows, $x $y 0 0 $color, comma);
+  }
+  @return $shadows;
+}
+
+// --- Reset base ---
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100svh;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, $bg-top 0%, $bg-mid 48%, $bg-bottom 100%);
+  color: $text-light;
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+// --- Cielo, aurora boreal, luna y estrellas ---
+.sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.aurora {
+  position: absolute;
+  top: -14%;
+  left: -12%;
+  width: 72vw;
+  height: 55vh;
+  background:
+    radial-gradient(ellipse at 35% 40%, rgba(28, 178, 148, 0.42) 0%, transparent 60%),
+    radial-gradient(ellipse at 65% 30%, rgba(64, 128, 224, 0.25) 0%, transparent 62%);
+  filter: blur(42px);
+  animation: auroraDrift 11s ease-in-out infinite alternate;
+}
+
+.moon {
+  position: absolute;
+  top: clamp(24px, 5vh, 54px);
+  right: clamp(28px, 8vw, 110px);
+  width: clamp(46px, 6vw, 72px);
+  height: clamp(46px, 6vw, 72px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffef2 0%, #f5eab9 65%, #e6d58f 100%);
+  box-shadow:
+    0 0 28px rgba(255, 245, 196, 0.72),
+    0 0 80px rgba(255, 240, 170, 0.28);
+}
+
+.stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: transparent;
+
+  &.stars-sm {
+    width: 1.5px;
+    height: 1.5px;
+    box-shadow: generate-shadows(65, 78, rgba(255, 255, 255, 0.75));
+    animation: twinkle 3.6s ease-in-out infinite alternate;
+  }
+
+  &.stars-md {
+    width: 2.5px;
+    height: 2.5px;
+    box-shadow: generate-shadows(26, 70, rgba(255, 255, 255, 0.92));
+    animation: twinkle 4.8s ease-in-out infinite alternate-reverse;
+  }
+
+  &.stars-lg {
+    width: 3.5px;
+    height: 3.5px;
+    box-shadow: generate-shadows(10, 58, rgba(255, 250, 224, 0.95));
+    animation: twinkle 2.8s ease-in-out infinite alternate;
+  }
+}
+
+// --- Nieve cayendo (2 capas infinitas sin cortes) ---
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.snow-layer {
+  position: absolute;
+  top: -100vh;
+  left: 0;
+  border-radius: 50%;
+  background: transparent;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100vh;
+    left: 0;
+    width: inherit;
+    height: inherit;
+    border-radius: inherit;
+    box-shadow: inherit;
+  }
+
+  &.layer-1 {
+    width: 3px;
+    height: 3px;
+    opacity: 0.75;
+    box-shadow: generate-shadows(40, 100, #ffffff);
+    animation: snowfall 12s linear infinite;
+  }
+
+  &.layer-2 {
+    width: 5px;
+    height: 5px;
+    opacity: 0.5;
+    box-shadow: generate-shadows(20, 100, #eaf3ff);
+    animation: snowfall 18s linear infinite;
+    animation-delay: -5s;
+  }
+}
+
+// --- Colinas nevadas inferiores ---
+.hills {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 18vh;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+
+  .hill {
+    position: absolute;
+    bottom: -55%;
+    border-radius: 50%;
+  }
+
+  .hill-back {
+    left: -12%;
+    width: 75%;
+    height: 120%;
+    background: linear-gradient(180deg, rgba(164, 193, 240, 0.35), rgba(79, 118, 189, 0.25));
+  }
+
+  .hill-front {
+    right: -15%;
+    width: 90%;
+    height: 112%;
+    background: linear-gradient(180deg, #b8cde8 0%, #6d8fd1 100%);
+    opacity: 0.85;
+  }
+}
+
+// --- Escena principal ---
+.scene {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 640px;
+  padding: 20px 18px 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+// --- Botón contenedor del regalo y árbol ---
+.gift-stage {
+  position: relative;
+  width: 260px;
+  height: 300px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  margin-bottom: 10px;
+  -webkit-tap-highlight-color: transparent;
+
+  // Halo detrás del regalo
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    width: 210px;
+    height: 210px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 68%);
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+
+  &:focus-visible {
+    outline: 2px dashed rgba(255, 212, 82, 0.7);
+    outline-offset: 8px;
+    border-radius: 16px;
+  }
+}
+
+.snow-mound {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 210px;
+  height: 34px;
+  border-radius: 50% 50% 10px 10px / 100% 100% 12% 12%;
+  background: linear-gradient(180deg, #ffffff 0%, #c8d8f0 100%);
+  box-shadow: 0 10px 26px rgba(10, 18, 46, 0.45);
+  z-index: 2;
+}
+
+// Haz de luz al abrir la caja
+.light-beam {
+  position: absolute;
+  bottom: 84px;
+  left: 50%;
+  width: 190px;
+  height: 220px;
+  transform: translateX(-50%) scaleY(0.1);
+  transform-origin: bottom center;
+  clip-path: polygon(30% 100%, 70% 100%, 100% 0%, 0% 0%);
+  background: linear-gradient(
+    0deg,
+    rgba(255, 232, 145, 0.72) 0%,
+    rgba(255, 224, 122, 0.14) 70%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+// Recorte que hace parecer que el árbol nace desde adentro de la caja
+.tree-clip {
+  position: absolute;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 235px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+
+  .tree-svg {
+    width: 215px;
+    height: 220px;
+    transform: translateY(108%) scale(0.45);
+    transform-origin: bottom center;
+    opacity: 0;
+    transition:
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+      opacity 0.45s ease 0.25s;
+  }
+
+  .garland {
+    stroke: rgba(255, 232, 163, 0.65);
+    stroke-width: 2;
+    fill: none;
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    transition: stroke-dashoffset 0.75s ease 0.8s;
+  }
+
+  .ornament {
+    opacity: 0;
+    transform: scale(0);
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  .bulb {
+    opacity: 0;
+    transform: scale(0);
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  .tree-star {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+    transform-origin: center;
+    transform-box: fill-box;
+    filter: drop-shadow(0 0 8px rgba(255, 224, 102, 0.9));
+  }
+}
+
+// Caja de regalo
+.gift-box {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  width: 112px;
+  height: 102px;
+  transform: translateX(-50%);
+  transform-origin: bottom center;
+  z-index: 4;
+  animation: giftWobble 2.8s ease-in-out infinite;
+}
+
+.gift-body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 112px;
+  height: 82px;
+  border-radius: 4px 4px 8px 8px;
+  background-color: $red-main;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.16) 14%, transparent 15%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.18));
+  background-size: 18px 18px, 100% 100%;
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+
+  .ribbon-v {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 100%;
+    background: linear-gradient(90deg, #e0a92b 0%, #ffe680 48%, #d4961a 100%);
+  }
+}
+
+.gift-lid {
+  position: absolute;
+  top: 0;
+  left: -7px;
+  width: 126px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #f04859 0%, $red-dark 100%);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.28);
+  transform-origin: left bottom;
+  transition:
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease 0.35s;
+  z-index: 5;
+
+  .lid-ribbon {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 100%;
+    background: linear-gradient(90deg, #e0a92b 0%, #ffe680 48%, #d4961a 100%);
+  }
+
+  .bow {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 58px;
+    height: 24px;
+
+    .bow-loop {
+      position: absolute;
+      bottom: 0;
+      width: 28px;
+      height: 22px;
+      border: 6px solid $gold;
+      border-radius: 50% 50% 0 50%;
+
+      &.left {
+        left: 0;
+        transform: rotate(-16deg);
+      }
+
+      &.right {
+        right: 0;
+        border-radius: 50% 50% 50% 0;
+        transform: rotate(16deg);
+      }
+    }
+
+    .bow-knot {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, $gold-bright, #d4961a);
+    }
+  }
+}
+
+// --- Texto inicial ---
+.hint {
+  font-size: 0.96rem;
+  letter-spacing: 0.04em;
+  color: $text-muted;
+  margin-top: -8px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  animation: pulseHint 2s ease-in-out infinite;
+}
+
+// --- Mensajes navideños ---
+.message {
+  margin-top: 4px;
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition: opacity 0.45s ease 1.1s, transform 0.45s ease 1.1s;
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 0.68rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.34em;
+    color: rgba(255, 240, 200, 0.85);
+    margin-bottom: 4px;
+
+    &::before,
+    &::after {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: rgba(255, 224, 130, 0.5);
+    }
+  }
+
+  .title {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.8rem, 8.5vw, 4.1rem);
+    font-weight: 400;
+    line-height: 1.12;
+    color: $gold-bright;
+    text-shadow:
+      0 0 18px rgba(255, 212, 82, 0.55),
+      0 4px 18px rgba(0, 0, 0, 0.45);
+    margin-bottom: 10px;
+    word-break: break-word;
+  }
+
+  .subtitle {
+    font-size: clamp(0.88rem, 2.5vw, 1rem);
+    font-weight: 300;
+    line-height: 1.55;
+    max-width: 340px;
+    margin: 0 auto;
+    color: $text-muted;
+  }
+}
+
+// --- Botones ---
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.6s ease 1.45s, transform 0.6s ease 1.45s;
+}
+
+.btn {
+  border: none;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &.btn-primary {
+    color: #241902;
+    background: linear-gradient(135deg, #ffe98a 0%, #f7be2c 100%);
+    box-shadow: 0 6px 20px rgba(247, 190, 44, 0.4);
+  }
+
+  &.btn-secondary {
+    color: $text-light;
+    background: $glass-bg;
+    border: 1px solid $glass-border;
+    backdrop-filter: blur(8px);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+  }
+}
+
+// --- Tarjeta "Make your own card" ---
+.creator-card {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(22, 34, 72, 0.66);
+  border: 1px solid $glass-border;
+  backdrop-filter: blur(12px);
+  text-align: left;
+  box-shadow: 0 12px 32px rgba(4, 9, 26, 0.42);
+  animation: fadeSlideUp 0.35s ease;
+
+  .creator-label {
+    display: block;
+    font-size: 0.84rem;
+    color: $text-muted;
+    margin-bottom: 10px;
+  }
+
+  .creator-row {
+    display: flex;
+    gap: 10px;
+
+    @media (max-width: 440px) {
+      flex-direction: column;
+    }
+  }
+
+  input {
+    flex: 1;
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(8, 16, 40, 0.55);
+    color: $text-light;
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+
+    &::placeholder {
+      color: rgba(235, 242, 255, 0.45);
+    }
+
+    &:focus {
+      border-color: $gold;
+      box-shadow: 0 0 0 3px rgba(255, 212, 82, 0.2);
+    }
+  }
+
+  .generated-wrap {
+    margin-top: 12px;
+
+    #generated-link {
+      font-size: 0.8rem;
+      color: rgba(255, 240, 194, 0.92);
+      cursor: text;
+    }
+
+    .copy-feedback {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #ffe680;
+    }
+  }
+}
+
+// --- Estado abierto (.is-open) ---
+.scene.is-open {
+  .gift-stage {
+    cursor: default;
+
+    &::before {
+      opacity: 0.4;
+    }
+  }
+
+  .gift-box {
+    animation: none;
+  }
+
+  .gift-lid {
+    transform: translate(-115px, -175px) rotate(-42deg);
+    opacity: 0;
+  }
+
+  .light-beam {
+    animation: beamFlash 1s ease-out forwards;
+  }
+
+  .tree-clip {
+    .tree-svg {
+      transform: translateY(10px) scale(1);
+      opacity: 1;
+    }
+
+    .garland {
+      stroke-dashoffset: 0;
+    }
+
+    .ornament {
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation-delay: var(--d, 1s);
+    }
+
+    .bulb {
+      animation:
+        popIn 0.35s ease forwards,
+        bulbTwinkle 1.5s ease-in-out infinite alternate;
+      animation-delay: var(--d, 1s), calc(var(--d, 1s) + 0.35s);
+    }
+
+    .tree-star {
+      animation:
+        starAppear 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1.05s forwards,
+        starGlowPulse 2s ease-in-out 1.75s infinite alternate;
+    }
+  }
+
+  .hint {
+    opacity: 0;
+    transform: translateY(6px);
+    animation: none;
+    pointer-events: none;
+  }
+
+  .message,
+  .actions {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+// --- Keyframes ---
+@keyframes auroraDrift {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(8vw, 3vh) scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes twinkle {
+  0% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes snowfall {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+@keyframes giftWobble {
+  0%, 70%, 100% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+  78% {
+    transform: translateX(-50%) rotate(-4deg);
+  }
+  84% {
+    transform: translateX(-50%) rotate(4deg);
+  }
+  90% {
+    transform: translateX(-50%) rotate(-2deg);
+  }
+}
+
+@keyframes pulseHint {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes beamFlash {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0.15);
+  }
+  30% {
+    opacity: 0.95;
+    transform: translateX(-50%) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(1.08);
+  }
+}
+
+@keyframes popIn {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bulbTwinkle {
+  0% {
+    filter: brightness(0.75);
+  }
+  100% {
+    filter: brightness(1.4) drop-shadow(0 0 6px currentColor);
+  }
+}
+
+@keyframes starAppear {
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes starGlowPulse {
+  0% {
+    transform: scale(0.95);
+    filter: drop-shadow(0 0 6px rgba(255, 224, 102, 0.75));
+  }
+  100% {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 14px rgba(255, 238, 150, 1));
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
